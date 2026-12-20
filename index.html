@@ -44,6 +44,24 @@ button {
   color: white;
   cursor: pointer;
 }
+.progress {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 20px;
+}
+.progress div {
+  flex: 1;
+  background: #eef2f8;
+  padding: 12px 5px;
+  text-align: center;
+  border-radius: 10px;
+}
+.progress strong {
+  display: block;
+  font-size: 22px;
+  color: #293e75;
+}
 ul {
   list-style: none;
   padding: 0;
@@ -71,7 +89,6 @@ li {
 </style>
 </head>
 <body>
-
 <div class="container">
 <h1>My To-Do List</h1>
 <p>Organise your day, one task at a time!</p>
@@ -79,6 +96,12 @@ li {
 <div class="input-area">
 <input type="text" id="taskInput" placeholder="Enter a new task">
 <button onclick="addTask()">Add</button>
+</div>
+
+<div class="progress">
+<div><strong id="total">0</strong>Total</div>
+<div><strong id="done">0</strong>Completed</div>
+<div><strong id="pending">0</strong>Pending</div>
 </div>
 
 <ul id="taskList"></ul>
@@ -94,6 +117,8 @@ function saveTasks() {
 function displayTasks() {
   const list = document.getElementById("taskList");
   list.innerHTML = "";
+
+  let completedCount = 0;
 
   tasks.forEach((task, index) => {
     const li = document.createElement("li");
@@ -111,8 +136,10 @@ function displayTasks() {
     const span = document.createElement("span");
     span.textContent = task.text;
     span.className = "task-text";
+
     if (task.completed) {
       span.classList.add("completed");
+      completedCount++;
     }
 
     const deleteButton = document.createElement("button");
@@ -130,6 +157,11 @@ function displayTasks() {
     li.appendChild(deleteButton);
     list.appendChild(li);
   });
+
+  document.getElementById("total").textContent = tasks.length;
+  document.getElementById("done").textContent = completedCount;
+  document.getElementById("pending").textContent =
+    tasks.length - completedCount;
 }
 
 function addTask() {
@@ -149,6 +181,5 @@ function addTask() {
 
 displayTasks();
 </script>
-
 </body>
 </html>
