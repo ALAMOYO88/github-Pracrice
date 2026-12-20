@@ -1,112 +1,90 @@
 
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Daily Planner</title>
+<title>My Smart To-Do App</title>
 
 <style>
 body {
   font-family: Arial, sans-serif;
-  background: #edf2f7;
-  padding: 15px;
+  background: #f0f4f8;
   margin: 0;
+  padding: 30px 15px;
 }
 
 .container {
-  max-width: 480px;
-  margin: 25px auto;
+  max-width: 450px;
+  margin: 30px auto;
   background: white;
-  padding: 22px;
-  border-radius: 18px;
-  box-shadow: 0 4px 15px #0001;
+  padding: 25px;
+  border-radius: 15px;
+  box-shadow: 0 4px 15px #ccc;
 }
 
 h1 {
-  color: #218838;
-  margin-bottom: 5px;
-}
-
-.date {
-  color: #666;
-  margin-bottom: 25px;
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-
-.stat {
-  background: #eaf5ed;
-  padding: 12px 5px;
-  border-radius: 10px;
   text-align: center;
+  color: #273c75;
 }
 
-.stat h2 {
-  margin: 5px;
-  color: #218838;
-}
-
-.stat p {
-  font-size: 12px;
-  margin: 4px;
+p {
+  text-align: center;
+  color: #666;
 }
 
 .input-area {
   display: flex;
-  gap: 6px;
-  margin-top: 25px;
+  gap: 8px;
 }
 
 input {
-  min-width: 0;
   flex: 1;
+  min-width: 0;
   padding: 12px;
   border: 1px solid #ccc;
-  border-radius: 7px;
+  border-radius: 8px;
 }
 
 button {
-  padding: 10px;
+  padding: 12px;
   border: none;
-  border-radius: 7px;
+  border-radius: 8px;
+  background: #273c75;
   color: white;
   cursor: pointer;
 }
 
-.add { background: #218838; }
-.complete { background: #087990; }
-.delete { background: #dc3545; }
+ul {
+  list-style: none;
+  padding: 0;
+}
 
 li {
-  list-style: none;
-  background: #f2f5f8;
-  padding: 10px;
-  margin: 10px 0;
-  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 5px;
-  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  margin-top: 10px;
+  background: #f0f4f8;
+  border-radius: 8px;
 }
 
-.done {
+.task {
+  flex: 1;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.completed {
   text-decoration: line-through;
   color: gray;
 }
 
-#taskList {
-  padding: 0;
-}
-
-.task-name {
-  flex: 1;
-  overflow-wrap: anywhere;
+.delete {
+  background: #e74c3c;
 }
 
 </style>
@@ -115,34 +93,12 @@ li {
 <body>
 
 <div class="container">
-
-<h1>My Daily Planner</h1>
-<p class="date" id="today"></p>
-
-<div class="stats">
-
-<div class="stat">
-<h2 id="total">0</h2>
-<p>Total Tasks</p>
-</div>
-
-<div class="stat">
-<h2 id="completed">0</h2>
-<p>Completed</p>
-</div>
-
-<div class="stat">
-<h2 id="pending">0</h2>
-<p>Pending</p>
-</div>
-
-</div>
-
-<h3>My Activities</h3>
+<h1>My To-Do List</h1>
+<p>Organise your day, one task at a time!</p>
 
 <div class="input-area">
-<input id="taskInput" placeholder="Enter your task">
-<button class="add" onclick="addTask()">Add</button>
+<input id="taskInput" placeholder="Enter a new task">
+<button onclick="addTask()">Add</button>
 </div>
 
 <ul id="taskList"></ul>
@@ -150,98 +106,61 @@ li {
 </div>
 
 <script>
-
 let tasks = JSON.parse(localStorage.getItem("myTasks")) || [];
 
-document.getElementById("today").textContent =
-new Date().toLocaleDateString("en-NG", {
-weekday: "long",
-year: "numeric",
-month: "long",
-day: "numeric"
-});
-
 function saveTasks() {
-localStorage.setItem("myTasks", JSON.stringify(tasks));
+  localStorage.setItem("myTasks", JSON.stringify(tasks));
 }
 
 function displayTasks() {
+  const list = document.getElementById("taskList");
+  list.innerHTML = "";
 
-const list = document.getElementById("taskList");
-list.innerHTML = "";
+  tasks.forEach((task, index) => {
+    const item = document.createElement("li");
 
-tasks.forEach((task, index) => {
+    const name = document.createElement("span");
+    name.textContent = task.text;
+    name.className = "task" + (task.done ? " completed" : "");
 
-const li = document.createElement("li");
+    name.onclick = () => {
+      tasks[index].done = !tasks[index].done;
+      saveTasks();
+      displayTasks();
+    };
 
-const name = document.createElement("span");
-name.textContent = task.name;
-name.className = "task-name";
+    const remove = document.createElement("button");
+    remove.textContent = "Delete";
+    remove.className = "delete";
 
-if (task.completed) {
-name.classList.add("done");
-}
+    remove.onclick = () => {
+      tasks.splice(index, 1);
+      saveTasks();
+      displayTasks();
+    };
 
-const complete = document.createElement("button");
-complete.textContent = task.completed ? "Undo" : "Complete";
-complete.className = "complete";
-
-complete.onclick = function() {
-tasks[index].completed = !tasks[index].completed;
-saveTasks();
-displayTasks();
-};
-
-const remove = document.createElement("button");
-remove.textContent = "Delete";
-remove.className = "delete";
-
-remove.onclick = function() {
-tasks.splice(index, 1);
-saveTasks();
-displayTasks();
-};
-
-li.appendChild(name);
-li.appendChild(complete);
-li.appendChild(remove);
-list.appendChild(li);
-
-});
-
-document.getElementById("total").textContent = tasks.length;
-
-document.getElementById("completed").textContent =
-tasks.filter(task => task.completed).length;
-
-document.getElementById("pending").textContent =
-tasks.filter(task => !task.completed).length;
-
+    item.appendChild(name);
+    item.appendChild(remove);
+    list.appendChild(item);
+  });
 }
 
 function addTask() {
+  const input = document.getElementById("taskInput");
+  const value = input.value.trim();
 
-const input = document.getElementById("taskInput");
-const name = input.value.trim();
+  if (value === "") {
+    alert("Please enter a task!");
+    return;
+  }
 
-if (name === "") {
-alert("Please enter a task!");
-return;
-}
-
-tasks.push({
-name: name,
-completed: false
-});
-
-saveTasks();
-input.value = "";
-displayTasks();
-
+  tasks.push({ text: value, done: false });
+  saveTasks();
+  displayTasks();
+  input.value = "";
 }
 
 displayTasks();
-
 </script>
 
 </body>
