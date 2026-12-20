@@ -1,66 +1,146 @@
 
+
+
 <!DOCTYPE html>
 <html>
 <head>
-  <title>My First To-Do App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My To-Do App</title>
+
   <style>
     body {
       font-family: Arial, sans-serif;
-      background: #f0f4f8;
-      padding: 30px;
+      background: #eef2f7;
+      padding: 20px;
       text-align: center;
     }
+
     .container {
       background: white;
-      max-width: 400px;
-      margin: auto;
+      max-width: 450px;
+      margin: 30px auto;
       padding: 25px;
-      border-radius: 12px;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px #0001;
     }
+
+    h1 { color: #218838; }
+
     input {
       padding: 12px;
-      width: 65%;
+      width: 55%;
       border: 1px solid #ccc;
       border-radius: 6px;
     }
+
     button {
-      padding: 12px;
-      background: #218838;
-      color: white;
+      padding: 11px;
       border: none;
       border-radius: 6px;
+      color: white;
+      cursor: pointer;
+      margin: 3px;
     }
+
+    .add { background: #218838; }
+    .complete { background: #087990; }
+    .delete { background: #dc3545; }
+
     li {
-      text-align: left;
-      padding: 10px;
-      margin-top: 8px;
       list-style: none;
       background: #f0f4f8;
+      margin: 12px 0;
+      padding: 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .done {
+      text-decoration: line-through;
+      color: gray;
     }
   </style>
 </head>
+
 <body>
   <div class="container">
     <h1>My To-Do List</h1>
     <p>Organise your daily activities.</p>
+
     <input id="taskInput" placeholder="Enter a task">
-    <button onclick="addTask()">Add</button>
+    <button class="add" onclick="addTask()">Add</button>
+
     <ul id="taskList"></ul>
   </div>
+
   <script>
+    let tasks = JSON.parse(localStorage.getItem("myTasks")) || [];
+
+    function saveTasks() {
+      localStorage.setItem("myTasks", JSON.stringify(tasks));
+    }
+
+    function displayTasks() {
+      const list = document.getElementById("taskList");
+      list.innerHTML = "";
+
+      tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+
+        const span = document.createElement("span");
+        span.textContent = task.name;
+
+        if (task.completed) {
+          span.classList.add("done");
+        }
+
+        const complete = document.createElement("button");
+        complete.textContent = task.completed ? "Undo" : "Complete";
+        complete.className = "complete";
+
+        complete.onclick = function() {
+          tasks[index].completed = !tasks[index].completed;
+          saveTasks();
+          displayTasks();
+        };
+
+        const remove = document.createElement("button");
+        remove.textContent = "Delete";
+        remove.className = "delete";
+
+        remove.onclick = function() {
+          tasks.splice(index, 1);
+          saveTasks();
+          displayTasks();
+        };
+
+        li.appendChild(span);
+        li.appendChild(complete);
+        li.appendChild(remove);
+        list.appendChild(li);
+      });
+    }
+
     function addTask() {
       const input = document.getElementById("taskInput");
-      const task = input.value.trim();
-      if (task === "") {
+      const name = input.value.trim();
+
+      if (name === "") {
         alert("Please enter a task!");
         return;
       }
-      const li = document.createElement("li");
-      li.textContent = task;
-      document.getElementById("taskList").appendChild(li);
+
+      tasks.push({ name: name, completed: false });
+      saveTasks();
       input.value = "";
+      displayTasks();
     }
+
+    displayTasks();
   </script>
 </body>
 </html>
-
