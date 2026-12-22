@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Expense Tracker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 550px;
+      margin: 30px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 18px;
+      box-shadow: 0 5px 20px #0001;
+    }
+
+    h1 {
+      text-align: center;
+      color: #263e70;
+    }
+
+    .summary {
+      display: flex;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .summary div {
+      flex: 1;
+      background: #edf1fa;
+      padding: 15px 5px;
+      border-radius: 10px;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .summary h3 {
+      margin: 5px 0;
+      font-size: 14px;
+    }
+
+    .summary p {
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    input, select, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 13px;
+      margin: 7px 0;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    input, select {
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background: #263e70;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    .transaction {
+      background: #f3f5f9;
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .income { color: green; }
+    .expense { color: #e74c3c; }
+
+    .delete {
+      background: #e74c3c;
+      width: auto;
+      padding: 8px 12px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>My Expense Tracker</h1>
+  <p>Keep track of your money every day!</p>
+
+  <div class="summary">
+    <div>
+      <h3>Income</h3>
+      <p id="income">₦0</p>
+    </div>
+    <div>
+      <h3>Expenses</h3>
+      <p id="expenses">₦0</p>
+    </div>
+    <div>
+      <h3>Balance</h3>
+      <p id="balance">₦0</p>
+    </div>
+  </div>
+
+  <h3>Add a transaction</h3>
+
+  <input id="description" placeholder="Enter description">
+
+  <input id="amount" type="number" placeholder="Enter amount">
+
+  <select id="type">
+    <option value="expense">Expense</option>
+    <option value="income">Income</option>
+  </select>
+
+  <button onclick="addTransaction()">Add Transaction</button>
+
+  <h3>Transaction History</h3>
+  <div id="history"></div>
+</div>
+
+<script>
+  let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+
+  function addTransaction() {
+    const description = document.getElementById("description").value.trim();
+    const amount = Number(document.getElementById("amount").value);
+    const type = document.getElementById("type").value;
+
+    if (!description || amount <= 0) {
+      alert("Please enter a description and a valid amount.");
+      return;
+    }
+
+    transactions.push({
+      description: description,
+      amount: amount,
+      type: type
+    });
+
+    localStorage.setItem("transactions", JSON.stringify(transactions));
+
+    document.getElementById("description").value = "";
+    document.getElementById("amount").value = "";
+
+    displayTransactions();
+  }
+
+  function deleteTransaction(index) {
+    transactions.splice(index, 1);
+    localStorage.setItem("transactions", JSON.stringify(transactions));
+    displayTransactions();
+  }
+
+  function displayTransactions() {
+    let totalIncome = 0;
+    let totalExpenses = 0;
+    const history = document.getElementById("history");
+
+    history.innerHTML = "";
+
+    transactions.forEach((item, index) => {
+      if (item.type === "income") {
+        totalIncome += item.amount;
+      } else {
+        totalExpenses += item.amount;
+      }
+
+      history.innerHTML += `
+        <div class="transaction">
+          <span>
+            ${item.description}
+            <br>
+            <strong class="${item.type}">
+              ${item.type === "income" ? "+" : "-"}₦${item.amount.toLocaleString()}
+            </strong>
+          </span>
+          <button class="delete" onclick="deleteTransaction(${index})">
+            Delete
+          </button>
+        </div>
+      `;
+    });
+
+    document.getElementById("income").textContent =
+      "₦" + totalIncome.toLocaleString();
+
+    document.getElementById("expenses").textContent =
+      "₦" + totalExpenses.toLocaleString();
+
+    document.getElementById("balance").textContent =
+      "₦" + (totalIncome - totalExpenses).toLocaleString();
+  }
+
+  displayTransactions();
+</script>
+
+</body>
+</html>
